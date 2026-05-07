@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.1 Pre-Assessment of Classroom Training</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f0f2f5;min-height:100vh;color:#1a1a1a}
+
+.top-nav{background:#fff;border-bottom:1.5px solid #ececec;padding:14px 32px;display:flex;justify-content:flex-end;gap:14px;position:sticky;top:0;z-index:100}
+.btn-prev{background:#fff;color:#E8792A;border:2px solid #E8792A;padding:10px 32px;border-radius:30px;font-size:13px;font-weight:700;letter-spacing:.8px;cursor:pointer;transition:background .15s}
+.btn-prev:hover{background:#fff8f3}
+.btn-next{background:#E8792A;color:#fff;border:2px solid #E8792A;padding:10px 32px;border-radius:30px;font-size:13px;font-weight:700;letter-spacing:.8px;cursor:pointer;transition:background .15s}
+.btn-next:hover{background:#d06a20}
+
+.page-wrap{max-width:860px;margin:0 auto;padding:36px 24px 80px}
+
+.section-title{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:6px}
+.section-sub{font-size:15px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.section-pts{font-size:13px;color:#999;margin-bottom:32px}
+
+.question-block{margin-bottom:36px}
+.q-text{font-size:15px;color:#1a1a1a;line-height:1.65;margin-bottom:16px;font-weight:400}
+
+.choice-item{display:flex;align-items:center;gap:16px;padding:15px 20px;border:1.5px solid #e0e0e0;border-radius:12px;margin-bottom:11px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s;user-select:none}
+.choice-item:hover{border-color:#E8792A;background:#fff8f3}
+.choice-item.selected{border-color:#E8792A;background:#fff}
+.choice-item.correct{border-color:#43a047;background:#f1faf2}
+.choice-item.wrong{border-color:#e53935;background:#fff5f5}
+
+.radio-outer{width:22px;height:22px;border-radius:50%;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .15s}
+.choice-item.selected .radio-outer{border-color:#E8792A}
+.choice-item.correct .radio-outer{border-color:#43a047}
+.choice-item.wrong .radio-outer{border-color:#e53935}
+.radio-inner{width:11px;height:11px;border-radius:50%;display:none}
+.choice-item.selected .radio-inner{display:block;background:#E8792A}
+.choice-item.correct .radio-inner{display:block;background:#43a047}
+.choice-item.wrong .radio-inner{display:block;background:#e53935}
+
+.choice-label{font-size:14px;color:#1a1a1a;line-height:1.5;flex:1}
+.choice-tick{font-size:17px;margin-left:auto;flex-shrink:0}
+.choice-item.correct .choice-tick{color:#43a047}
+.choice-item.wrong .choice-tick{color:#e53935}
+
+.divider{border:none;border-top:1.5px solid #f0f0f0;margin:8px 0 32px}
+
+.bottom-bar{display:flex;align-items:center;justify-content:space-between;margin-top:36px;padding-top:24px;border-top:1.5px solid #ececec;flex-wrap:wrap;gap:12px}
+.attempts-txt{font-size:13px;color:#aaa}
+.right-actions{display:flex;align-items:center;gap:14px}
+
+.btn-reset{background:#fff;color:#E8792A;border:2px solid #E8792A;padding:11px 26px;border-radius:30px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-reset:hover{background:#fff8f3}
+
+.btn-submit{background:#E8792A;color:#fff;border:2px solid #E8792A;padding:12px 44px;border-radius:30px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:background .15s}
+.btn-submit:hover{background:#d06a20}
+.btn-submit:disabled{background:#ddd;border-color:#ddd;cursor:not-allowed}
+
+.feedback{margin-top:18px;padding:14px 20px;border-radius:12px;font-size:14px;font-weight:600;display:none;line-height:1.5}
+.feedback.success{background:#e8f5e9;color:#2e7d32;border:1.5px solid #c8e6c9}
+.feedback.partial{background:#fff8e1;color:#bf6000;border:1.5px solid #ffe082}
+.feedback.error{background:#ffebee;color:#c62828;border:1.5px solid #ffcdd2}
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <button class="btn-prev">PREVIOUS</button>
+  <button class="btn-next" id="btn-next-top">NEXT</button>
+</div>
+
+<div class="page-wrap">
+  <div class="section-title">2.1 Pre-Assessment of Classroom Training</div>
+  <div class="section-sub">Multiple Choice</div>
+  <div class="section-pts" id="pts-label">10/10 points (ungraded)</div>
+
+  <div id="quiz-body"></div>
+
+  <div class="bottom-bar">
+    <button class="btn-reset" onclick="resetQuiz()">Reset</button>
+    <div class="right-actions">
+      <span class="attempts-txt" id="att-txt">Attempts: 0 / 5</span>
+      <button class="btn-submit" id="btn-submit" onclick="submitQuiz()">Submit</button>
+    </div>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const questions = [
+  { q: "1) UPI का full form क्या है?", choices: ["United Process Interface", "Unified Payments Interface", "Universal Payment Integration", "User Profile Identifier"], correct: 1 },
+  { q: "2) कस्टमर Acquisition का क्या मतलब है?", choices: ["नए ग्राहक बनाना", "ग्राहकों को अपने साथ जोड़े रखना", "ग्राहकों का आवागमन बढ़ाना", "प्रति ग्राहक बिक्री बढ़ाना"], correct: 0 },
+  { q: "3) आपके अनुसार इम्पल्स खरीदारी क्या है?", choices: ["वह खरीदारी जिसे ग्राहक पहले से plan करके करता है", "वह खरीदारी जिसमे ग्राहक लिस्ट लेकर आता है", "वह खरीदारी जो अचानक की जाती है", "वह खरीदारी जो सोच समझकर की जाए"], correct: 2 },
+  { q: "4) क्रॉस सेल बढ़ने के लिए आपको अपनी दुकान में ब्रेड के साथ कौनसा प्रोडक्ट रखना चाहिए?", choices: ["बटर", "जेम", "अंडे", "ऊपर के सभी"], correct: 3 },
+  { q: "5) दुकान का सामान खरीदने के लिए आप टेक्नोलॉजी का कैसे इस्तेमाल करेंगे?", choices: ["Social media पर ट्रेंडिंग प्रोडक्ट्स को देखकर", "Online e-marketplaces से आर्डर करके", "WhatsApp या ईमेल द्वारा सुप्लिएर्स से डायरेक्टली आर्डर करके", "इनमे से कोई नहीं"], correct: 1 },
+  { q: "6) ग्राहक प्रबंधन यानी customer management का उद्देश्य क्या है?", choices: ["ग्राहकों को आकर्षित करना", "ग्राहकों का आवागमन बढ़ाना", "प्रति ग्राहक बिक्री बढ़ाना", "ग्राहकों को आकर्षित करना, उनका आवागमन बढ़ाना और प्रति ग्राहक बिक्री बढ़ाना"], correct: 3 },
+  { q: "7) अपनी दुकान के शुद्ध लाभ की गणना कैसे करते हैं?", choices: ["कुल आय में से कुल खर्च घटाकर", "रोजाना बिक्री की रिपोर्ट देखकर", "वस्तुओं की खरीदी और बेची गई मात्रा का अनुमान लगाकर", "दुकान के खर्चों को ध्यान से नोट करके"], correct: 0 },
+  { q: "8) सही इन्वेंटरी प्रबंधन में कौन-कौन से कदम उठाने चाहिए?", choices: ["जल्दी खराब होने वाले उत्पादों पर कड़ी नजर रखना", "दिन/सप्ताह/महीने में स्टॉक की जाँच एवं गिनती करना", "अपनी दुकान की स्पेस के अनुसार सही मात्रा में ऑर्डर करें", "ऊपर के सभी"], correct: 3 },
+  { q: "9) शुद्ध लाभ किन उत्पादों पर अधिक होता है?", choices: ["ज्यादा कीमत के उत्पादों पर", "ज्यादा मार्जिन वाले उत्पादों पर", "ज्यादा और जल्दी बिकने वाले उत्पादों पर", "ऊपर के सभी"], correct: 2 },
+  { q: "10) अच्छा ग्राहक अनुभव वह है जिसमें —", choices: ["ग्राहकों को अपनी ज़रुरत के सभी उत्पाद मिलते हैं", "ग्राहकों को फायदा होता है", "दुकानदार विनम्रता से पेश आता है", "ऊपर के सभी"], correct: 3 }
+];
+
+let attempts = 0;
+
+function buildQuiz() {
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+  questions.forEach((qd, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    let html = `<div class="q-text">${qd.q}</div>`;
+    qd.choices.forEach((c, ci) => {
+      html += `<div class="choice-item" id="item-${qi}-${ci}" onclick="selectChoice(${qi},${ci})">
+        <div class="radio-outer"><div class="radio-inner"></div></div>
+        <span class="choice-label">${c}</span>
+        <span class="choice-tick" id="tick-${qi}-${ci}"></span>
+      </div>`;
+    });
+    if (qi < questions.length - 1) html += `<hr class="divider">`;
+    block.innerHTML = html;
+    body.appendChild(block);
+  });
+}
+
+function selectChoice(qi, ci) {
+  if (attempts >= 5) return;
+  questions[qi].choices.forEach((_, i) => {
+    const item = document.getElementById(`item-${qi}-${i}`);
+    item.classList.remove('selected', 'correct', 'wrong');
+  });
+  document.getElementById(`item-${qi}-${ci}`).classList.add('selected');
+}
+
+function getSelected() {
+  return questions.map((_, qi) => {
+    for (let ci = 0; ci < 4; ci++) {
+      const item = document.getElementById(`item-${qi}-${ci}`);
+      if (item && item.classList.contains('selected')) return ci;
+    }
+    return null;
+  });
+}
+
+function submitQuiz() {
+  if (attempts >= 5) return;
+  const sel = getSelected();
+  const blank = sel.filter(s => s === null).length;
+  if (blank > 0) {
+    showFeedback('error', blank + ' question(s) unanswered. Please answer all questions before submitting.');
+    return;
+  }
+
+  attempts++;
+  document.getElementById('att-txt').textContent = 'Attempts: ' + attempts + ' / 5';
+
+  let correct = 0;
+  questions.forEach((qd, qi) => {
+    const s = sel[qi];
+    qd.choices.forEach((_, ci) => {
+      const item = document.getElementById(`item-${qi}-${ci}`);
+      const tick = document.getElementById(`tick-${qi}-${ci}`);
+      item.classList.remove('selected', 'correct', 'wrong');
+      tick.textContent = '';
+      if (ci === s && s === qd.correct) { item.classList.add('correct'); tick.textContent = '✓'; correct++; }
+      else if (ci === s && s !== qd.correct) { item.classList.add('wrong'); tick.textContent = '✗'; }
+    });
+    if (attempts >= 5) {
+      document.querySelectorAll(`[id^="item-${qi}-"]`).forEach(el => el.style.pointerEvents = 'none');
+    }
+  });
+
+  document.getElementById('pts-label').textContent = correct + '/10 points (ungraded)';
+
+  if (correct === questions.length) {
+    showFeedback('success', 'Perfect score! You answered all 10 questions correctly.');
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('btn-next-top').textContent = 'NEXT ›';
+  } else if (attempts >= 5) {
+    showFeedback('partial', 'Maximum attempts reached. Final score: ' + correct + ' / 10.');
+    document.getElementById('btn-submit').disabled = true;
+  } else {
+    const rem = 5 - attempts;
+    showFeedback('partial', 'You scored ' + correct + '/10. ' + (questions.length - correct) + ' incorrect. ' + rem + ' attempt(s) remaining.');
+  }
+}
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedback');
+  el.className = 'feedback ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function resetQuiz() {
+  attempts = 0;
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-next-top').textContent = 'NEXT';
+  document.getElementById('pts-label').textContent = '10/10 points (ungraded)';
+  document.getElementById('att-txt').textContent = 'Attempts: 0 / 5';
+  document.getElementById('feedback').style.display = 'none';
+  buildQuiz();
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
